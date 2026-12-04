@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e5a47">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Kalkulator Gaji & Lembur — Cutoff 15 ke 15</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#16231f; --muted:#5b6862; --line:#d7ddd8; --line2:#e8ece8;
+  --bg:#f1f4f0; --panel:#ffffff; --soft:#f7f9f6;
+  --pine:#0e5a47; --pine-d:#0a4437; --mint:#e2eee8; --mint2:#c9e0d5;
+  --amber:#8a5a00; --amber-bg:#fbf0d3; --amber-row:#fdf7e6;
+  --red:#b3261e; --red-bg:#fbe9e7;
+  --f-head:'Bricolage Grotesque','Figtree',system-ui,sans-serif;
+  --f-body:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;overflow-x:hidden;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+button,input,select{font-family:inherit}
+button:focus-visible{outline:3px solid rgba(14,90,71,.4);outline-offset:2px}
+.grid>div,.tunj-row>*,.pot-row>*{min-width:0}
+input,select{max-width:100%}
+
+/* ===== Header ===== */
+.topbar{max-width:1020px;margin:0 auto;padding:22px 14px 12px}
+.topbar h1{font-family:var(--f-head);font-size:25px;font-weight:800;letter-spacing:-.015em;color:var(--pine-d);line-height:1.15}
+.topbar p{font-size:14px;color:var(--muted);margin-top:3px}
+.wrap{max-width:1020px;margin:0 auto;padding:6px 14px 34px}
+
+/* ===== Tab ===== */
+.tabs{display:flex;gap:4px;margin-bottom:14px;position:sticky;top:8px;z-index:30;background:var(--mint);
+  padding:4px;border-radius:14px;box-shadow:0 0 0 8px var(--bg)}
+.tab-btn{flex:1;background:transparent;border:none;border-radius:10px;color:var(--pine);padding:9px 8px;
+  font-family:var(--f-head);font-size:15.5px;font-weight:700;cursor:pointer;min-height:54px;transition:background .15s,color .15s}
+.tab-btn small{display:block;font-family:var(--f-body);font-weight:500;font-size:12px;margin-top:1px;color:var(--muted)}
+.tab-btn.active{background:#fff;color:var(--pine-d);box-shadow:0 1px 3px rgba(10,68,55,.2)}
+.panel{display:none}.panel.active{display:block}
+
+/* ===== Kartu ===== */
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.box-h{padding:15px 16px 0;font-family:var(--f-head);font-weight:700;font-size:17px;letter-spacing:-.005em;color:var(--ink)}
+.box-b{padding:12px 16px 16px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+input,select{width:100%;padding:10px 12px;min-height:48px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--pine);box-shadow:0 0 0 3px rgba(14,90,71,.18)}
+input[readonly]{background:#eef2ee;color:var(--muted)}
+input::placeholder{color:#93a09a}
+
+/* ===== Grid form ===== */
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:repeat(3,1fr)}
+  .grid6{grid-template-columns:1.4fr repeat(4,.7fr) 1.4fr}
+}
+@media(max-width:719px){
+  .grid6{grid-template-columns:repeat(2,1fr)}
+  .grid6>div:first-child,.grid6>div:last-child{grid-column:1/-1}
+  .grid3{grid-template-columns:repeat(2,1fr)}
+  .grid3>div:first-child{grid-column:1/-1}
+}
+
+/* ===== Tombol ===== */
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;min-height:46px;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft);border-color:#bcc6bf}
+.btn-main{background:var(--pine);border-color:var(--pine);color:#fff;width:100%;margin-top:14px;font-size:15.5px;font-weight:700}
+.btn-main:hover{background:var(--pine-d);border-color:var(--pine-d)}
+.preset{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.preset span{font-size:13px;color:var(--muted);font-weight:600;width:100%}
+.preset .btn{min-height:40px;padding:7px 14px;border-radius:999px;background:var(--mint);border-color:transparent;color:var(--pine-d);font-size:13.5px}
+.preset .btn:hover{background:var(--mint2)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toolbar .btn{flex:1;min-width:120px}
+.row-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ===== Tabel ===== */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:62vh}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px;font-variant-numeric:tabular-nums}
+th{background:var(--soft);color:var(--muted);border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;font-size:12.5px;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:2}
+td{border-bottom:1px solid var(--line2);padding:0;text-align:center}
+td input,td select{border:1px solid transparent;border-radius:6px;padding:10px 5px;min-height:46px;text-align:center;background:transparent;font-size:15px}
+td input:hover{border-color:var(--line)}
+td input:focus,td select:focus{background:#fff;border-color:var(--pine)}
+td input[type=number]{-moz-appearance:textfield}
+td input[type=number]::-webkit-outer-spin-button,td input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+td input[type=date]{min-width:136px}
+td.ket input,td.nama input{text-align:left;min-width:150px}
+td.nom input{text-align:right;min-width:110px}
+tr.weekend td{background:var(--amber-row)}
+tr.today td{background:#e6f2ec}
+tr.today td:first-child{box-shadow:inset 3px 0 0 var(--pine)}
+tbody tr:hover td{background:#f3f7f4}
+tr.weekend:hover td{background:#faf0d0}
+tfoot td{background:var(--mint);color:var(--pine-d);font-weight:700;padding:11px 8px;border-bottom:none}
+.rownum{color:var(--muted);font-size:12px;width:44px;background:var(--soft) !important}
+.today-badge{display:block;margin-top:1px;font-size:10px;font-weight:700;color:var(--pine)}
+.badge-libur{display:inline-block;background:var(--amber-bg);color:var(--amber);font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.del{border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;width:42px;height:42px;border-radius:8px;transition:background .15s,color .15s}
+.del:hover{background:var(--red-bg);color:var(--red)}
+
+/* ===== Baris tunjangan & potongan ===== */
+.tunj-row,.tunj-head{display:grid;grid-template-columns:1fr 124px 140px 42px;gap:8px;min-width:560px}
+.tunj-row{margin-bottom:8px;align-items:center}
+.tunj-head{margin-bottom:6px}
+.pot-row,.pot-head{display:grid;grid-template-columns:1fr 128px 108px 112px 42px;gap:8px;min-width:660px}
+.pot-row{margin-bottom:8px;align-items:center}
+.pot-head{margin-bottom:6px}
+.tunj-head span,.pot-head span{font-size:12.5px;font-weight:600;color:var(--muted)}
+.pot-amt{text-align:right;font-weight:700;color:var(--red);font-variant-numeric:tabular-nums;font-size:14px}
+@media(max-width:600px){
+  .tunj-head,.pot-head{display:none}
+  .tunj-row,.pot-row{min-width:0;grid-template-columns:1fr 1fr 42px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line2)}
+  .tunj-row>input:first-child,.pot-row>input:first-child{grid-column:1/-1}
+  .tunj-row>.del{grid-column:3}
+  .pot-row>.del{grid-column:3;grid-row:2}
+  .pot-row>*:nth-child(2){grid-column:1;grid-row:2}
+  .pot-row>*:nth-child(3){grid-column:2;grid-row:2}
+  .pot-row>.pot-amt{grid-column:1/-1;grid-row:3;display:flex;justify-content:space-between;font-size:14px}
+  .pot-row>.pot-amt::before{content:'Jumlah potongan';font-weight:500;color:var(--muted)}
+  .kv{font-size:14px}
+  .kv b{white-space:normal;text-align:right}
+}
+
+/* ===== Hero gaji bersih ===== */
+.total-bersih{background:var(--pine);color:#fff;border-radius:18px;padding:20px 18px 18px;margin-bottom:12px}
+.total-bersih .k{font-size:14px;font-weight:600;color:#bfdcd0}
+.total-bersih .v{font-family:var(--f-head);font-size:clamp(34px,10.5vw,50px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:6px 0 6px;font-variant-numeric:tabular-nums}
+.total-bersih .s{font-size:13.5px;color:#d3e8de}
+.badge-status{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:600;border-radius:999px;padding:4px 13px}
+
+/* ===== Ringkasan ===== */
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:15px}
+.kv:last-child{border-bottom:none}
+.kv>span .note{display:block;margin-top:1px}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.kv .minus{color:var(--red)} .kv .plus{color:var(--pine)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);background:var(--soft);border-radius:12px;padding:11px 12px}
+.stat-ic{width:38px;height:38px;border-radius:50%;background:var(--mint);color:var(--pine);display:flex;align-items:center;justify-content:center;flex:none}
+.stat-ic svg{width:20px;height:20px}
+.stat .k{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.3}
+.stat .v{font-family:var(--f-head);font-size:18px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);line-height:1.55}
+.note a{color:var(--pine)}
+.src{background:var(--mint);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;color:var(--pine-d);margin-top:12px}
+
+/* ===== Toggle tahun UMR ===== */
+.mode-toggle{display:flex;margin-bottom:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.mode-toggle button{flex:1;padding:10px 6px;min-height:56px;border:none;background:#fff;color:var(--pine);font-size:15.5px;font-weight:700;cursor:pointer;transition:background .15s}
+.mode-toggle button+button{border-left:1px solid var(--line)}
+.mode-toggle button small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.mode-toggle button.active{background:var(--pine);color:#fff}
+.mode-toggle button.active small{color:#cfe6dc}
+
+/* ===== Progres & timeline ===== */
+.prog-track{background:var(--mint);border-radius:999px;height:12px;overflow:hidden}
+.prog-fill{height:100%;width:0%;border-radius:999px;background:var(--pine);transition:width .5s}
+.prog-meta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.prog-meta b{color:var(--pine-d)}
+.timeline{display:flex;margin-top:16px}
+.tl-step{flex:1;text-align:center;position:relative;padding-top:20px}
+.tl-step::before{content:'';position:absolute;top:6px;left:0;right:0;height:2px;background:var(--mint2)}
+.tl-step:first-child::before{left:50%}
+.tl-step:last-child::before{right:50%}
+.tl-dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--mint2);z-index:1}
+.tl-step.done .tl-dot{background:var(--pine);border-color:var(--pine)}
+.tl-step .tl-k{font-size:13px;font-weight:700;color:var(--ink)}
+.tl-step .tl-v{font-size:12.5px;color:var(--muted)}
+
+/* ===== Accordion ===== */
+.acc-h{width:100%;background:#fff;border:none;padding:15px 16px;font-family:var(--f-head);font-weight:700;font-size:16px;color:var(--ink);
+  display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}
+.acc.open .acc-h{border-bottom:1px solid var(--line2)}
+.acc-arrow{transition:transform .25s;font-size:16px;color:var(--pine)}
+.acc.open .acc-arrow{transform:rotate(180deg)}
+.acc-b{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.howto{padding-top:2px}
+.howto li{margin:0 0 8px 18px;font-size:14px;line-height:1.55}
+
+/* ===== Modal, bar bawah, toast ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(22,35,31,.52);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal-overlay.show{display:flex}
+.modal-card{background:#fff;border-radius:18px;padding:22px 20px 20px;max-width:360px;width:100%;box-shadow:0 18px 44px rgba(22,35,31,.35)}
+.modal-card h3{font-family:var(--f-head);font-size:18px;margin-bottom:8px;color:var(--ink)}
+.modal-card p{font-size:14px;color:var(--muted);line-height:1.55}
+.modal-btns{display:flex;gap:8px;margin-top:18px}
+.modal-btns .btn{flex:1}
+.btn-danger{background:var(--red) !important;border-color:var(--red) !important;color:#fff !important}
+.bottombar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:40;box-shadow:0 -4px 14px rgba(22,35,31,.07)}
+.bottombar .info{flex:1;min-width:0}
+.bottombar .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.bottombar .v{font-family:var(--f-head);font-size:20px;font-weight:800;color:var(--pine-d);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+.bottombar button{background:var(--pine);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;min-height:48px}
+.bottombar button:hover{background:var(--pine-d)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);background:var(--ink);color:#fff;
+  padding:12px 16px 12px 12px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;
+  width:max-content;max-width:min(92vw,420px);box-shadow:0 10px 28px rgba(22,35,31,.3);display:flex;align-items:center;gap:10px;line-height:1.4}
+.toast::before{content:'✓';flex:none;width:22px;height:22px;border-radius:50%;background:var(--mint2);color:var(--pine-d);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18px;line-height:1.65}
+@media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Kalkulator Gaji &amp; Lembur</h1>
+  <p>Cutoff tanggal 15 ke 15, gajian tanggal 25</p>
+</div>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab-btn active" id="btn-tab1" onclick="showTab(1)">Input lembur<small>Catat jam lembur harian</small></button>
+    <button class="tab-btn" id="btn-tab2" onclick="showTab(2)">Laporan gaji<small>Tunjangan, potongan, total</small></button>
+  </div>
+
+  <!-- ================= TAB 1 ================= -->
+  <section class="panel active" id="tab1">
+    <div class="box">
+      <div class="box-h">Tambah lembur</div>
+      <div class="box-b">
+        <div class="grid grid6">
+          <div><label>Tanggal</label><input type="date" id="f-tanggal"></div>
+          <div><label>Jam 1.5x</label><input type="number" id="f-j15" min="0" step="0.5" placeholder="0"></div>
+          <div><label>Jam 2.0x</label><input type="number" id="f-j20" min="0" step="0.5" placeholder="0"></div>
+          <div><label>Jam 3.0x</label><input type="number" id="f-j30" min="0" step="0.5" placeholder="0"></div>
+          <div><label>Jam 4.0x</label><input type="number" id="f-j40" min="0" step="0.5" placeholder="0"></div>
+          <div><label>Keterangan</label><input type="text" id="f-ket" placeholder="cth: Lembur 2 jam"></div>
+        </div>
+        <div class="preset">
+          <span>Isi cepat:</span>
+          <button class="btn" onclick="preset(1,1,0,0,'Lembur 2 jam')">Lembur 2 jam (1 + 1)</button>
+          <button class="btn" onclick="preset(1,2,0,0,'Lembur 3 jam')">Lembur 3 jam (1 + 2)</button>
+          <button class="btn" onclick="preset(0,8,0,0,'Lembur 8 jam Weekend')">Weekend 8 jam (2.0x)</button>
+        </div>
+        <button class="btn btn-main" onclick="tambahBaris()">Tambah ke tabel</button>
+        <button class="btn" style="width:100%;margin-top:8px" onclick="showTab(2)">Lihat laporan gaji</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Catatan lembur harian</div>
+      <div class="box-b">
+        <p class="sub">Ketuk sel untuk mengedit. Total dihitung ulang otomatis.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>No</th><th>Tanggal</th><th>Jam 1.5x</th><th>Jam 2.0x</th><th>Jam 3.0x</th><th>Jam 4.0x</th><th>Keterangan</th><th></th></tr></thead>
+            <tbody id="tbody-input"></tbody>
+            <tfoot><tr>
+              <td colspan="2">Total semua</td>
+              <td id="tot-j15">0</td><td id="tot-j20">0</td><td id="tot-j30">0</td><td id="tot-j40">0</td>
+              <td id="tot-jam" style="text-align:left;padding-left:8px">0 jam</td><td></td>
+            </tr></tfoot>
+          </table>
+        </div>
+        <div class="toolbar">
+          <button class="btn" onclick="tambahBarisKosong()">+ Baris kosong</button>
+          <button class="btn" onclick="exportCSV()">Ekspor CSV</button>
+          <button class="btn" onclick="resetData()">Reset (kosongkan)</button>
+        </div>
+        <p class="note" style="margin-top:9px">Perubahan tersimpan otomatis di browser perangkat ini. Baris kuning muda = Sabtu / Minggu.</p>
+      </div>
+    </div>
+
+    <div class="box acc">
+      <button type="button" class="acc-h" onclick="toggleAcc(this)">Cara kerja input lembur <span class="acc-arrow">▾</span></button>
+      <div class="acc-b"><div class="box-b">
+        <ol class="howto">
+          <li>Satu baris = satu hari lembur, dipecah per kali pengali: jam pertama umumnya 1.5x, jam berikutnya 2.0x, hari libur bisa 3.0x / 4.0x.</li>
+          <li>Semua sel bisa diketik ulang seperti Excel; total kolom dihitung ulang otomatis.</li>
+          <li>Data di tab ini menjadi sumber Laporan gaji — laporan hanya mengambil tanggal yang masuk rentang cutoff periode.</li>
+        </ol>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section class="panel" id="tab2">
+    <div class="total-bersih">
+      <div class="k">Gaji bersih yang diterima</div>
+      <div class="v" id="gaji-bersih">Rp 0</div>
+      <div class="s" id="periode-label">—</div>
+      <div><span class="badge-status" id="periode-badge">Periode aktif</span></div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Progres periode cutoff</div>
+      <div class="box-b">
+        <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="prog-meta"><span id="prog-label">—</span><b id="prog-pct">0%</b></div>
+        <div class="timeline">
+          <div class="tl-step done"><span class="tl-dot"></span><div class="tl-k">Cutoff mulai</div><div class="tl-v" id="tl-dari">—</div></div>
+          <div class="tl-step" id="tl-step-sampai"><span class="tl-dot"></span><div class="tl-k">Cutoff selesai</div><div class="tl-v" id="tl-sampai">—</div></div>
+          <div class="tl-step" id="tl-step-gajian"><span class="tl-dot"></span><div class="tl-k">Gajian</div><div class="tl-v" id="tl-gajian">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Periode cutoff</div>
+      <div class="box-b">
+        <div class="grid grid3">
+          <div><label>Tanggal gajian</label><input type="date" id="p-gajian" value="2026-12-25" onchange="hitungLaporan()"></div>
+          <div><label>Cutoff dari</label><input type="date" id="p-dari" value="2026-11-16" onchange="hitungLaporan()"></div>
+          <div><label>Cutoff sampai</label><input type="date" id="p-sampai" value="2026-12-15" onchange="hitungLaporan()"></div>
+        </div>
+        <div class="preset">
+          <span>Atur cepat:</span>
+          <button class="btn" onclick="presetCutoff('1515')">15 ke 15 — gajian tgl 25</button>
+          <button class="btn" onclick="presetCutoff('2020')">20 ke 20 — gajian tgl 25</button>
+          <button class="btn" onclick="presetCutoff('kalender')">Sebulan penuh — gajian akhir bulan</button>
+        </div>
+        <p class="note" style="margin-top:8px">Setiap PT beda sistem cutoff — pakai preset atau atur tanggalnya manual.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Gaji pokok</div>
+      <div class="box-b">
+        <label>Tahun UMR</label>
+        <div class="mode-toggle">
+          <button type="button" id="mode-2027" onclick="setTahun('2027')">UMR 2027<small>Berlaku 1 Jan 2027</small></button>
+          <button type="button" id="mode-2026" onclick="setTahun('2026')">UMR 2026<small>Berlaku 1 Jan 2026</small></button>
+        </div>
+        <div class="grid">
+          <div>
+            <label>Cari daerah</label>
+            <input type="text" id="p-filter" placeholder="Ketik nama daerah, cth: Subang / Bekasi / Jakarta" oninput="filterDaerah()">
+            <label style="margin-top:8px">Daerah (UMR <span id="label-tahun">2027</span>)</label>
+            <select id="p-daerah" onchange="pilihDaerah()"></select>
+          </div>
+          <div>
+            <label>Gaji pokok (Rp / bulan)</label>
+            <input type="text" inputmode="numeric" id="p-gp" value="4.005.385" oninput="gpManual()" onchange="this.value=fmtPlain(parseRp(this.value));gpManual()">
+            <p class="note" style="margin-top:6px">Angka otomatis tampil pakai pemisah ribuan (titik) biar gampang dibaca.</p>
+          </div>
+        </div>
+        <p class="note" id="gp-info" style="margin-top:8px"></p>
+        <div class="src">
+          <b>Mode 2026:</b> UMK Jawa Barat per Kepgub Jabar No. 561.7/Kep.862-Kesra/2025 dan UMP 38 provinsi per Keputusan Gubernur / data Kemnaker (berlaku 1 Januari 2026).<br>
+          <b>Mode 2027:</b> UMK Jawa Barat per Kepgub Jabar No. 561/Kep.740-Kesra/2026 tanggal 24 November 2026 (berlaku 1 Januari 2027; Kab. Ciamis &amp; Kota Banjar mengikuti UMP Jabar Rp3.000.000) dan UMP 2027 per ketetapan gubernur — per 1 Desember 2026 sudah 32 provinsi menetapkan; provinsi yang belum final ditandai <i>(belum final)</i> dan memakai angka rekomendasi/usulan.
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Tunjangan</div>
+      <div class="box-b">
+        <div class="row-scroll">
+          <div class="tunj-head"><span>Nama tunjangan</span><span>Jenis</span><span>Nominal (Rp)</span><span></span></div>
+          <div id="tunj-list"></div>
+        </div>
+        <button class="btn" style="margin-top:4px" onclick="tambahTunjangan()">+ Tambah tunjangan</button>
+        <div style="margin-top:10px;border-top:1px solid var(--line2)">
+          <div class="kv"><span>Total tunjangan tetap <span class="note">(ikut basis hitung lembur)</span></span><b id="tot-tunj-tetap">Rp 0</b></div>
+          <div class="kv"><span>Total tunjangan tidak tetap</span><b id="tot-tunj-tt">Rp 0</b></div>
+        </div>
+        <p class="note" style="margin-top:8px">Contoh isian: Tunjangan Rumah, Transport, Makan, Shift, Jabatan, Kehadiran. Jenis <b>Tetap</b> menambah basis upah lembur (dibagi 173), jenis <b>Tidak Tetap</b> hanya menambah gaji kotor.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Ringkasan gaji</div>
+      <div class="box-b">
+        <div class="kv"><span>Gaji pokok</span><b id="r-gp">Rp 0</b></div>
+        <div class="kv"><span>Tunjangan tetap</span><b id="r-tt">Rp 0</b></div>
+        <div class="kv"><span>Tunjangan tidak tetap</span><b id="r-ttt">Rp 0</b></div>
+        <div class="kv"><span>Upah lembur per jam <span class="note">(GP + Tunjangan Tetap) / 173</span></span><b class="plus" id="upah-jam">Rp 0</b></div>
+        <div class="kv"><span>Upah per hari <span class="note">Upah/Jam x 8</span></span><b class="plus" id="upah-hari">Rp 0</b></div>
+        <div class="kv"><span>Total uang lembur periode ini</span><b class="plus" id="total-lembur-rp">Rp 0</b></div>
+        <div class="kv" style="font-size:15px"><span><b>Total gaji kotor</b></span><b id="gaji-kotor">Rp 0</b></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Potongan</div>
+      <div class="box-b">
+        <div class="row-scroll">
+          <div class="pot-head"><span>Nama potongan</span><span>Jenis</span><span>Nilai</span><span style="text-align:right">Jumlah</span><span></span></div>
+          <div id="pot-list"></div>
+        </div>
+        <button class="btn" style="margin-top:4px" onclick="tambahPotongan()">+ Tambah potongan</button>
+        <div style="margin-top:10px;border-top:1px solid var(--line2)">
+          <div class="kv" style="font-size:15px"><span><b>Total potongan</b></span><b class="minus" id="pot-total">Rp 0</b></div>
+        </div>
+        <p class="note" style="margin-top:8px">Jenis <b>% Gaji Kotor</b> = persen dari total gaji kotor (pola umum BPJS: JHT/JMO 2%, Kesehatan 1%, JP 1%). Jenis <b>Nominal</b> = angka tetap, cocok buat kasbon, koperasi, iuran serikat, dll. Default di bawah ini pola dari Excel kamu — silakan ubah persennya, hapus, atau tambah sesuai slip gaji PT mana pun.</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-h">Rincian lembur periode ini</div>
+      <div class="box-b">
+        <div class="stats">
+          <div class="stat"><div class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="k">Total jam lembur</div><div class="v" id="st-jam">0</div></div></div>
+          <div class="stat"><div class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3.5-3.5M20 17H7l3.5 3.5"/></svg></div><div><div class="k">Jam konversi</div><div class="v" id="st-konv">0</div></div></div>
+          <div class="stat"><div class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><div class="k">Hari lembur</div><div class="v" id="st-hari">0</div></div></div>
+          <div class="stat"><div class="stat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg></div><div><div class="k">Uang lembur</div><div class="v" id="st-rp">Rp 0</div></div></div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Hari</th><th>1.5x</th><th>2.0x</th><th>3.0x</th><th>4.0x</th><th>Jam konversi</th><th>Rupiah lembur</th></tr></thead>
+            <tbody id="tbody-laporan"></tbody>
+            <tfoot><tr>
+              <td colspan="2">Total periode ini</td>
+              <td id="lap-j15">0</td><td id="lap-j20">0</td><td id="lap-j30">0</td><td id="lap-j40">0</td>
+              <td id="lap-konv">0</td><td id="lap-rp">Rp 0</td>
+            </tr></tfoot>
+          </table>
+        </div>
+        <p class="note" style="margin-top:9px">Jam konversi = (1.5x x 1,5) + (2.0x x 2) + (3.0x x 3) + (4.0x x 4). Rupiah lembur = jam konversi x upah per jam.</p>
+      </div>
+    </div>
+
+    <div class="box acc">
+      <button type="button" class="acc-h" onclick="toggleAcc(this)">Cara kerja laporan gaji <span class="acc-arrow">▾</span></button>
+      <div class="acc-b"><div class="box-b">
+        <ol class="howto">
+          <li>Cutoff 15 ke 15: lembur tanggal 16 bulan lalu s/d 15 bulan ini dibayar pada gajian tanggal 25 bulan ini.</li>
+          <li>Gaji Pokok bisa dipilih dari daftar UMR daerah 2026, atau pilih Custom untuk mengisi angka sendiri (mis. gaji pokok dari slip gaji).</li>
+          <li>Tunjangan bebas ditambah / dihapus. Yang berjenis Tetap ikut menjadi basis upah lembur.</li>
+          <li>Gaji kotor = GP + Tunjangan Tetap + Tunjangan Tidak Tetap + Uang Lembur. Gaji bersih = kotor dikurangi total potongan.</li>
+          <li>Potongan bebas diatur (nama, persen / nominal, tambah / hapus) karena tiap PT beda — begitu juga cutoff dan UMR daerahnya. Pengali lembur 1.5x–4x dan pembagi 173 mengikuti aturan umum PP 35/2021 yang berlaku nasional.</li>
+        </ol>
+      </div></div>
+    </div>
+  </section>
+
+  <footer>Bisa dipakai untuk PT mana pun: UMR daerah dan tahun, cutoff, tunjangan, dan potongan semuanya bisa diatur. Angka final tetap mengikuti slip gaji resmi perusahaan.<br>Sumber UMR: Kepgub Jabar 561.7/Kep.862-Kesra/2025 (UMK 2026), Kepgub Jabar 561/Kep.740-Kesra/2026 (UMK 2027), ketetapan UMP 2026 &amp; 2027 per Keputusan Gubernur / Kemnaker.</footer>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal-card">
+    <h3 id="modal-title">Hapus?</h3>
+    <p id="modal-text"></p>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Batal</button>
+      <button class="btn btn-danger" id="modal-yes">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="info">
+    <div class="k">Gaji bersih periode ini</div>
+    <div class="v" id="bar-bersih">Rp 0</div>
+  </div>
+  <button id="bar-btn" onclick="showTab(2)">Lihat Laporan</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- DATA UMR ---------- */
+const UMK_2026 = [
+  ['Kota Bekasi',5999443],['Kabupaten Bekasi',5938885],['Kabupaten Karawang',5886853],
+  ['Kota Depok',5522662],['Kota Bogor',5437203],['Kabupaten Bogor',5161769],
+  ['Kabupaten Purwakarta',5052856],['Kota Bandung',4737678],['Kota Cimahi',4090568],
+  ['Kabupaten Bandung Barat',3984711],['Kabupaten Bandung',3972202],['Kabupaten Sumedang',3949856],
+  ['Kabupaten Sukabumi',3831926],['Kabupaten Subang',3737482],['Kabupaten Cianjur',3316191],
+  ['Kota Sukabumi',3192807],['Kota Tasikmalaya',2980336],['Kabupaten Indramayu',2910254],
+  ['Kabupaten Cirebon',2880798],['Kota Cirebon',2878646],['Kabupaten Tasikmalaya',2871874],
+  ['Kabupaten Majalengka',2595368],['Kabupaten Garut',2472227],['Kabupaten Ciamis',2373644],
+  ['Kabupaten Kuningan',2369380],['Kota Banjar',2361241],['Kabupaten Pangandaran',2351250]
+];
+const UMP_2026 = [
+  ['DKI Jakarta',5729876],['Papua Pegunungan',4508714],['Papua Selatan',4508100],['Papua',4436283],
+  ['Papua Tengah',4285848],['Kepulauan Bangka Belitung',4035000],['Sulawesi Utara',4002630],
+  ['Sumatera Selatan',3942963],['Aceh',3932552],['Sulawesi Selatan',3921088],['Kepulauan Riau',3879520],
+  ['Papua Barat',3841000],['Riau',3780495],['Kalimantan Utara',3775243],['Papua Barat Daya',3766000],
+  ['Kalimantan Timur',3762431],['Kalimantan Selatan',3725000],['Kalimantan Tengah',3686138],
+  ['Maluku Utara',3510240],['Jambi',3471497],['Gorontalo',3405144],['Maluku',3334490],
+  ['Sulawesi Barat',3315934],['Sulawesi Tenggara',3306496],['Sumatera Utara',3228949],['Bali',3207459],
+  ['Sumatera Barat',3182955],['Sulawesi Tengah',3179565],['Banten',3100881],['Kalimantan Barat',3054552],
+  ['Lampung',3047734],['Bengkulu',2827250],['Nusa Tenggara Barat',2673861],['DI Yogyakarta',2417495],
+  ['Nusa Tenggara Timur',2455898],['Jawa Timur',2446880],['Jawa Tengah',2327386],['Jawa Barat',2317601]
+];
+/* UMK Jabar 2027 — Kepgub Jabar 561/Kep.740-Kesra/2026, 24 Nov 2026 */
+const UMK_2027 = [
+  ['Kota Bekasi',6480058],['Kabupaten Bekasi',6427656],['Kabupaten Karawang',6296284],
+  ['Kota Depok',5924988],['Kota Bogor',5822374],['Kabupaten Bogor',5514215],
+  ['Kabupaten Purwakarta',5425150],['Kota Bandung',5075356],['Kota Cimahi',4350647],
+  ['Kabupaten Bandung Barat',4321021],['Kabupaten Bandung',4273454],['Kabupaten Sumedang',4269478],
+  ['Kabupaten Sukabumi',4116542],['Kabupaten Subang',4005385],['Kabupaten Cianjur',3600000],
+  ['Kota Sukabumi',3378628],['Kabupaten Majalengka',3254225],['Kota Tasikmalaya',3235155],
+  ['Kabupaten Cirebon',3181908],['Kota Cirebon',3123331],['Kabupaten Tasikmalaya',3115122],
+  ['Kabupaten Kuningan',3098745],['Kabupaten Indramayu',3097768],['Kabupaten Garut',3096369],
+  ['Kabupaten Pangandaran',3096369],['Kabupaten Ciamis',3000000,'mengikuti UMP'],['Kota Banjar',3000000,'mengikuti UMP']
+];
+/* UMP 2027 — ketetapan gubernur per 1 Des 2026 (32 provinsi final; sisanya ditandai belum final) */
+const UMP_2027 = [
+  ['DKI Jakarta',6136941],['Papua',4661424],['Bali',4559287],['Papua Pegunungan',4508714,'belum ditetapkan - angka 2026'],
+  ['Papua Selatan',4508100,'belum terkonfirmasi - angka 2026'],['Sulawesi Utara',4323465],['Kepulauan Bangka Belitung',4299000],
+  ['Papua Tengah',4285848,'belum ditetapkan - angka 2026'],['Sulawesi Selatan',4233913],['Kepulauan Riau',4229356],
+  ['Sumatera Selatan',4210059],['Aceh',4197134],['Papua Barat',4118000,'rekomendasi, belum SK'],
+  ['Kalimantan Selatan',4055221],['Kalimantan Timur',4046360],['Papua Barat Daya',4042500],['Riau',4031142],
+  ['Kalimantan Utara',4027901],['Kalimantan Tengah',3949697],['Gorontalo',3748000],['Jambi',3711516],
+  ['Maluku Utara',3650650],['Maluku',3584844],['Sulawesi Tenggara',3568000,'usulan, belum SK'],
+  ['Sulawesi Barat',3502290],['Sulawesi Tengah',3453000,'rekomendasi, belum SK'],['Sumatera Utara',3410000],
+  ['Sumatera Barat',3383258],['Banten',3372829],['Kalimantan Barat',3316862],['Lampung',3285152],
+  ['Bengkulu',3059085],['Jawa Barat',3000000],['Nusa Tenggara Barat',2921059],['Jawa Timur',2730000],
+  ['DI Yogyakarta',2725000],['Jawa Tengah',2655454],['Nusa Tenggara Timur',2602441]
+];
+const DATA_UMR = {
+  '2026': { umk: UMK_2026, ump: UMP_2026 },
+  '2027': { umk: UMK_2027, ump: UMP_2027 }
+};
+
+/* ---------- STATE ---------- */
+const KEY = 'gaji-lembur-v1';            // data lembur (sama dengan v1, tidak hilang)
+const SKEY = 'gaji-lembur-settings-v2';  // gp, daerah, tunjangan
+const CONTOH = [];
+let data;
+try { data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(CONTOH); }
+catch(e){ data = structuredClone(CONTOH); }
+
+let settings;
+try { settings = JSON.parse(localStorage.getItem(SKEY)) || null; } catch(e){ settings = null; }
+const POTONGAN_DEFAULT = [
+  {nama:'BPJS Ketenagakerjaan / JMO', mode:'persen', nilai:2},
+  {nama:'BPJS Kesehatan', mode:'persen', nilai:1},
+  {nama:'PPh 21', mode:'persen', nilai:0.75}
+];
+if(!settings) settings = {
+  daerah:'custom', gp:0, tahun:'2027', pt:'', karyawan:'',
+  tunjangan:[],
+  potongan: structuredClone(POTONGAN_DEFAULT)
+};
+if(!settings.tahun) settings.tahun = '2026'; // setting lama tersimpan dari mode 2026
+if(!settings.potongan) settings.potongan = structuredClone(POTONGAN_DEFAULT);
+if(settings.pt === undefined) settings.pt = '';
+if(settings.karyawan === undefined) settings.karyawan = '';
+settings.tunjangan.forEach(t=>{ if(t.jenis==='tidap') t.jenis='tidak'; });
+
+const rp = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const fmtPlain = n => Math.round(num(n)).toLocaleString('id-ID');
+const parseRp = v => { const d = String(v ?? '').replace(/[^\d]/g,''); return d === '' ? 0 : parseInt(d,10); };
+let toastTimer;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 2300);
+}
+/* Accordion & modal (gaya Joko UI) */
+function toggleAcc(btn){
+  const box = btn.parentElement;
+  const body = box.querySelector('.acc-b');
+  const open = box.classList.toggle('open');
+  body.style.maxHeight = open ? body.scrollHeight + 'px' : '0px';
+}
+let modalCb = null;
+function askConfirm(title, text, btnLabel, cb){
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = text;
+  const yes = document.getElementById('modal-yes');
+  yes.textContent = btnLabel;
+  modalCb = cb;
+  yes.onclick = ()=>{ closeModal(); if(modalCb) modalCb(); };
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+function resetData(){
+  askConfirm('Reset data lembur?', 'Semua catatan lembur akan dihapus dan kembali kosong. Tindakan ini tidak bisa dibatalkan.', 'Reset', ()=>{
+    localStorage.removeItem(KEY); location.reload();
+  });
+}
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const isoLocal = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmtTgl = s => { if(!s) return '—'; return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); };
+function simpan(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+function simpanSettings(){ localStorage.setItem(SKEY, JSON.stringify(settings)); }
+
+function showTab(n){
+  document.getElementById('tab1').classList.toggle('active', n===1);
+  document.getElementById('tab2').classList.toggle('active', n===2);
+  document.getElementById('btn-tab1').classList.toggle('active', n===1);
+  document.getElementById('btn-tab2').classList.toggle('active', n===2);
+  document.getElementById('bar-btn').textContent = n===2 ? 'Input Lembur' : 'Lihat Laporan';
+  document.getElementById('bar-btn').setAttribute('onclick', 'showTab('+(n===2?1:2)+')');
+  if(n===2) hitungLaporan();
+  window.scrollTo({top:0});
+}
+
+/* ---------- TAB 1 ---------- */
+function renderInput(){
+  const tb = document.getElementById('tbody-input'); tb.innerHTML = '';
+  data.sort((x,y)=> (x.t||'').localeCompare(y.t||''));
+  data.forEach((r,i)=>{
+    const d = r.t ? new Date(r.t+'T00:00:00') : null;
+    const tr = document.createElement('tr');
+    if(d && (d.getDay()===0 || d.getDay()===6)) tr.className = 'weekend';
+    const isToday = r.t === isoLocal(new Date());
+    if(isToday) tr.className = (tr.className + ' today').trim();
+    tr.innerHTML =
+      '<td class="rownum">'+(i+1)+(isToday ? '<span class="today-badge">Hari ini</span>' : '')+'</td>'+
+      '<td><input type="date" value="'+(r.t||'')+'" onchange="ubah('+i+',\'t\',this.value)"></td>'+
+      '<td><input type="number" min="0" step="0.5" value="'+r.a+'" onchange="ubah('+i+',\'a\',this.value)"></td>'+
+      '<td><input type="number" min="0" step="0.5" value="'+r.b+'" onchange="ubah('+i+',\'b\',this.value)"></td>'+
+      '<td><input type="number" min="0" step="0.5" value="'+r.c+'" onchange="ubah('+i+',\'c\',this.value)"></td>'+
+      '<td><input type="number" min="0" step="0.5" value="'+r.d+'" onchange="ubah('+i+',\'d\',this.value)"></td>'+
+      '<td class="ket"><input type="text" value="'+(r.ket||'').replace(/"/g,'&quot;')+'" onchange="ubah('+i+',\'ket\',this.value)"></td>'+
+      '<td><button class="del" title="Hapus baris" aria-label="Hapus baris" onclick="hapus('+i+')">×</button></td>';
+    tb.appendChild(tr);
+  });
+  const t = data.reduce((s,r)=>({a:s.a+num(r.a),b:s.b+num(r.b),c:s.c+num(r.c),d:s.d+num(r.d)}),{a:0,b:0,c:0,d:0});
+  document.getElementById('tot-j15').textContent = t.a;
+  document.getElementById('tot-j20').textContent = t.b;
+  document.getElementById('tot-j30').textContent = t.c;
+  document.getElementById('tot-j40').textContent = t.d;
+  document.getElementById('tot-jam').textContent = (t.a+t.b+t.c+t.d) + ' jam - ' + data.length + ' baris';
+}
+function ubah(i,k,v){ data[i][k] = (k==='t'||k==='ket') ? v : (v===''?'':parseFloat(v)); simpan(); renderInput(); }
+function hapus(i){
+  askConfirm('Hapus baris lembur?', 'Baris tanggal ' + (data[i].t ? fmtTgl(data[i].t) : '(tanggal kosong)') + ' akan dihapus dari database dan laporan ikut berubah.', 'Hapus', ()=>{
+    data.splice(i,1); simpan(); renderInput(); toast('Baris dihapus.');
+  });
+}
+function preset(a,b,c,d,ket){
+  document.getElementById('f-j15').value = a||''; document.getElementById('f-j20').value = b||'';
+  document.getElementById('f-j30').value = c||''; document.getElementById('f-j40').value = d||'';
+  document.getElementById('f-ket').value = ket||'';
+}
+function tambahBaris(){
+  const t = document.getElementById('f-tanggal').value;
+  if(!t){ alert('Isi tanggalnya dulu.'); return; }
+  data.push({ t, a:document.getElementById('f-j15').value, b:document.getElementById('f-j20').value,
+    c:document.getElementById('f-j30').value, d:document.getElementById('f-j40').value,
+    ket:document.getElementById('f-ket').value });
+  simpan(); renderInput();
+  toast('Lembur tanggal ' + fmtTgl(t) + ' ditambahkan. Total & laporan sudah diperbarui.');
+}
+function tambahBarisKosong(){ data.push({t:'',a:'',b:'',c:'',d:'',ket:''}); simpan(); renderInput(); }
+function exportCSV(){
+  let csv = 'No,Tanggal,Jam 1.5x,Jam 2.0x,Jam 3.0x,Jam 4.0x,Keterangan\n';
+  data.forEach((r,i)=>{ csv += [i+1,r.t,r.a,r.b,r.c,r.d,'"'+(r.ket||'').replace(/"/g,'""')+'"'].join(',')+'\n'; });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = 'input-lembur.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- TAB 2: GP & TUNJANGAN ---------- */
+function labelDaerah(kind, e){
+  return (kind==='umk'?'UMK ':'UMP ') + e[0] + ' — ' + rp(e[1]) + (e[2] ? ' ('+e[2]+')' : '');
+}
+function bangunDropdown(filter=''){
+  const sel = document.getElementById('p-daerah');
+  const D = DATA_UMR[settings.tahun];
+  const q = filter.trim().toLowerCase();
+  const cocok = n => !q || n.toLowerCase().includes(q);
+  let h = '<option value="custom">Custom — input sendiri</option>';
+  const umk = D.umk.filter(([n])=>cocok(n)), ump = D.ump.filter(([n])=>cocok(n));
+  if(umk.length){ h += '<optgroup label="UMK Jawa Barat '+settings.tahun+'">';
+    umk.forEach(e=>{ h += '<option value="umk:'+e[1]+'">'+labelDaerah('umk',e)+'</option>'; });
+    h += '</optgroup>'; }
+  if(ump.length){ h += '<optgroup label="UMP '+settings.tahun+' (Provinsi)">';
+    ump.forEach(e=>{ h += '<option value="ump:'+e[1]+'">'+labelDaerah('ump',e)+'</option>'; });
+    h += '</optgroup>'; }
+  if(!umk.length && !ump.length) h += '<option value="custom" disabled>Tidak ada daerah yang cocok — coba kata lain</option>';
+  sel.innerHTML = h;
+  // pilihan aktif tetap dipertahankan walau sedang terfilter keluar
+  if(settings.daerah !== 'custom' && !sel.querySelector('option[value="'+settings.daerah+'"]')){
+    const [kind,val] = settings.daerah.split(':');
+    const src = kind==='umk' ? D.umk : D.ump;
+    const found = src.find(([,v])=>String(v)===val);
+    if(found){
+      const o = document.createElement('option');
+      o.value = settings.daerah;
+      o.textContent = labelDaerah(kind, found);
+      sel.appendChild(o);
+    }
+  }
+  sel.value = settings.daerah;
+  terapkanGP(false);
+}
+function renderMode(){
+  document.getElementById('mode-2027').classList.toggle('active', settings.tahun==='2027');
+  document.getElementById('mode-2026').classList.toggle('active', settings.tahun==='2026');
+  document.getElementById('label-tahun').textContent = settings.tahun;
+}
+function setTahun(t){
+  if(settings.tahun === t) return;
+  // daerah yang sama dicarikan angka tahun barunya
+  if(settings.daerah !== 'custom'){
+    const [kind,val] = settings.daerah.split(':');
+    const srcOld = kind==='umk' ? DATA_UMR[settings.tahun].umk : DATA_UMR[settings.tahun].ump;
+    const lama = srcOld.find(([,v])=>String(v)===val);
+    if(lama){
+      const srcNew = kind==='umk' ? DATA_UMR[t].umk : DATA_UMR[t].ump;
+      const baru = srcNew.find(([n])=>n===lama[0]);
+      if(baru) settings.daerah = kind+':'+baru[1];
+    }
+  }
+  settings.tahun = t; simpanSettings(); renderMode();
+  bangunDropdown(document.getElementById('p-filter').value || '');
+  hitungLaporan();
+  toast('Mode UMR ' + t + ' aktif.');
+}
+function filterDaerah(){ bangunDropdown(document.getElementById('p-filter').value); hitungLaporan(); }
+function terapkanGP(hitung=true){
+  const gpInput = document.getElementById('p-gp');
+  const info = document.getElementById('gp-info');
+  if(settings.daerah === 'custom'){
+    gpInput.readOnly = false; gpInput.value = fmtPlain(settings.gp);
+    info.textContent = 'Mode Custom: angka gaji pokok diisi manual (default dari slip/Excel kamu: Rp 4.005.385).';
+  } else {
+    const v = parseInt(settings.daerah.split(':')[1]);
+    const label = document.querySelector('#p-daerah option[value="'+settings.daerah+'"]').textContent;
+    gpInput.readOnly = true; gpInput.value = fmtPlain(v); settings.gp = v;
+    info.textContent = 'Mode UMR: Gaji Pokok mengikuti ' + label + ' (ketetapan ' + settings.tahun + '). Kolom angka terkunci — pilih Custom kalau mau ubah manual.';
+  }
+  if(hitung) hitungLaporan();
+}
+function pilihDaerah(){
+  settings.daerah = document.getElementById('p-daerah').value;
+  terapkanGP(false); simpanSettings(); hitungLaporan();
+}
+function gpManual(){
+  if(settings.daerah !== 'custom') return;
+  settings.gp = parseRp(document.getElementById('p-gp').value);
+  simpanSettings(); hitungLaporan();
+}
+function renderTunjangan(){
+  const box = document.getElementById('tunj-list'); box.innerHTML = '';
+  settings.tunjangan.forEach((t,i)=>{
+    const row = document.createElement('div'); row.className = 'tunj-row';
+    row.innerHTML =
+      '<input type="text" value="'+(t.nama||'').replace(/"/g,'&quot;')+'" placeholder="Nama tunjangan" onchange="ubahTunj('+i+',\'nama\',this.value)">'+
+      '<select onchange="ubahTunj('+i+',\'jenis\',this.value)">'+
+        '<option value="tetap"'+(t.jenis==='tetap'?' selected':'')+'>Tetap</option>'+
+        '<option value="tidak"'+(t.jenis==='tidak'?' selected':'')+'>Tidak Tetap</option></select>'+
+      '<input type="text" inputmode="numeric" value="'+fmtPlain(t.nominal)+'" onchange="ubahTunj('+i+',\'nominal\',this.value);this.value=fmtPlain(parseRp(this.value))">'+
+      '<button class="del" title="Hapus tunjangan" aria-label="Hapus tunjangan" onclick="hapusTunj('+i+')">×</button>';
+    box.appendChild(row);
+  });
+}
+function ubahTunj(i,k,v){ settings.tunjangan[i][k] = (k==='nominal') ? parseRp(v) : v; simpanSettings(); hitungLaporan(); }
+function hapusTunj(i){ settings.tunjangan.splice(i,1); simpanSettings(); renderTunjangan(); hitungLaporan(); toast('Tunjangan dihapus.'); }
+function tambahTunjangan(){ settings.tunjangan.push({nama:'',jenis:'tidak',nominal:0}); simpanSettings(); renderTunjangan(); hitungLaporan(); toast('Baris tunjangan baru ditambahkan — isi nama & nominalnya.'); }
+
+/* ---------- TAB 2: CUTOFF & POTONGAN ---------- */
+function presetCutoff(jenis){
+  const g = document.getElementById('p-gajian').value;
+  if(!g){ alert('Isi tanggal gajiannya dulu.'); return; }
+  const gd = new Date(g+'T00:00:00');
+  const iso = isoLocal;
+  let dari, sampai, gajianBaru = null;
+  if(jenis === '1515'){
+    dari = new Date(gd.getFullYear(), gd.getMonth()-1, 16);
+    sampai = new Date(gd.getFullYear(), gd.getMonth(), 15);
+  } else if(jenis === '2020'){
+    dari = new Date(gd.getFullYear(), gd.getMonth()-1, 21);
+    sampai = new Date(gd.getFullYear(), gd.getMonth(), 20);
+  } else { // kalender: sebulan penuh, gajian akhir bulan yang sama
+    dari = new Date(gd.getFullYear(), gd.getMonth(), 1);
+    sampai = new Date(gd.getFullYear(), gd.getMonth()+1, 0);
+    gajianBaru = sampai;
+  }
+  document.getElementById('p-dari').value = iso(dari);
+  document.getElementById('p-sampai').value = iso(sampai);
+  if(gajianBaru) document.getElementById('p-gajian').value = iso(gajianBaru);
+  hitungLaporan();
+  toast('Preset cutoff diterapkan: ' + fmtTgl(iso(dari)) + ' s/d ' + fmtTgl(iso(sampai)) + '.');
+}
+function renderPotongan(){
+  const box = document.getElementById('pot-list'); box.innerHTML = '';
+  settings.potongan.forEach((p,i)=>{
+    const row = document.createElement('div'); row.className = 'pot-row';
+    const nilaiInput = p.mode === 'persen'
+      ? '<input type="number" min="0" step="0.01" value="'+p.nilai+'" onchange="ubahPot('+i+',\'nilai\',this.value)">'
+      : '<input type="text" inputmode="numeric" value="'+fmtPlain(p.nilai)+'" onchange="ubahPot('+i+',\'nilai\',this.value);this.value=fmtPlain(parseRp(this.value))">';
+    row.innerHTML =
+      '<input type="text" value="'+(p.nama||'').replace(/"/g,'&quot;')+'" placeholder="Nama potongan" onchange="ubahPot('+i+',\'nama\',this.value)">'+
+      '<select onchange="ubahPot('+i+',\'mode\',this.value)">'+
+        '<option value="persen"'+(p.mode==='persen'?' selected':'')+'>% Gaji Kotor</option>'+
+        '<option value="nominal"'+(p.mode==='nominal'?' selected':'')+'>Nominal</option></select>'+
+      nilaiInput +
+      '<span class="pot-amt" id="pot-amt-'+i+'">Rp 0</span>'+
+      '<button class="del" title="Hapus potongan" aria-label="Hapus potongan" onclick="hapusPot('+i+')">×</button>';
+    box.appendChild(row);
+  });
+}
+function ubahPot(i,k,v){
+  settings.potongan[i][k] = (k==='nilai')
+    ? (settings.potongan[i].mode==='persen' ? num(v) : parseRp(v))
+    : v;
+  simpanSettings();
+  if(k==='mode') renderPotongan();
+  hitungLaporan();
+}
+function hapusPot(i){ settings.potongan.splice(i,1); simpanSettings(); renderPotongan(); hitungLaporan(); toast('Potongan dihapus.'); }
+function tambahPotongan(){ settings.potongan.push({nama:'',mode:'persen',nilai:0}); simpanSettings(); renderPotongan(); hitungLaporan(); toast('Baris potongan baru ditambahkan — isi nama & nilainya.'); }
+
+/* ---------- TAB 2: HITUNG ---------- */
+function hitungLaporan(){
+  const gp = parseRp(document.getElementById('p-gp').value);
+  const sumT = j => settings.tunjangan.filter(t=>t.jenis===j).reduce((s,t)=>s+num(t.nominal),0);
+  const tt = sumT('tetap'), ttt = sumT('tidak');
+  const dari = document.getElementById('p-dari').value, sampai = document.getElementById('p-sampai').value;
+  const upahJam = (gp + tt) / 173;
+
+  const tb = document.getElementById('tbody-laporan'); tb.innerHTML = '';
+  let T = {a:0,b:0,c:0,d:0,konv:0,rp:0,hari:0};
+  if(dari && sampai){
+    for(let d = new Date(dari+'T00:00:00'); d <= new Date(sampai+'T00:00:00'); d.setDate(d.getDate()+1)){
+      const key = isoLocal(d);
+      const r = data.find(x => x.t === key) || {a:0,b:0,c:0,d:0};
+      const a=num(r.a), b=num(r.b), c=num(r.c), dd=num(r.d);
+      const konv = a*1.5 + b*2 + c*3 + dd*4, uang = konv * upahJam;
+      T.a+=a; T.b+=b; T.c+=c; T.d+=dd; T.konv+=konv; T.rp+=uang; if(a+b+c+dd>0) T.hari++;
+      const tr = document.createElement('tr');
+      const isWE = d.getDay()===0 || d.getDay()===6;
+      if(isWE) tr.className='weekend';
+      tr.innerHTML = '<td>'+fmtTgl(key)+'</td><td>'+HARI[d.getDay()]+(isWE?'<span class="badge-libur">Libur</span>':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+dd+'</td><td><b>'+konv+'</b></td><td style="text-align:right;padding:0 12px">'+rp(uang)+'</td>';
+      tb.appendChild(tr);
+    }
+  }
+  const kotor = gp + tt + ttt + T.rp;
+  let pot = 0;
+  settings.potongan.forEach((p,i)=>{
+    const amt = p.mode === 'persen' ? kotor * num(p.nilai) / 100 : num(p.nilai);
+    pot += amt;
+    const el = document.getElementById('pot-amt-'+i);
+    if(el) el.textContent = rp(amt);
+  });
+  document.getElementById('r-gp').textContent = rp(gp);
+  document.getElementById('r-tt').textContent = rp(tt);
+  document.getElementById('r-ttt').textContent = rp(ttt);
+  document.getElementById('tot-tunj-tetap').textContent = rp(tt);
+  document.getElementById('tot-tunj-tt').textContent = rp(ttt);
+  document.getElementById('upah-jam').textContent = rp(upahJam);
+  document.getElementById('upah-hari').textContent = rp(upahJam*8);
+  document.getElementById('total-lembur-rp').textContent = rp(T.rp);
+  document.getElementById('gaji-kotor').textContent = rp(kotor);
+  document.getElementById('pot-total').textContent = rp(pot);
+  document.getElementById('gaji-bersih').textContent = rp(kotor - pot);
+  document.getElementById('bar-bersih').textContent = rp(kotor - pot);
+  document.getElementById('periode-label').textContent = 'Periode ' + fmtTgl(dari) + ' s/d ' + fmtTgl(sampai) + ', gajian ' + fmtTgl(document.getElementById('p-gajian').value);
+  // Progress periode + badge status + timeline
+  (function(){
+    const badge = document.getElementById('periode-badge');
+    const fill = document.getElementById('prog-fill');
+    const label = document.getElementById('prog-label');
+    const pctEl = document.getElementById('prog-pct');
+    document.getElementById('tl-dari').textContent = fmtTgl(dari);
+    document.getElementById('tl-sampai').textContent = fmtTgl(sampai);
+    document.getElementById('tl-gajian').textContent = fmtTgl(document.getElementById('p-gajian').value);
+    if(!dari || !sampai){ badge.textContent = 'Periode belum diatur'; fill.style.width = '0%'; label.textContent = '—'; pctEl.textContent = '0%'; return; }
+    const t0 = new Date(dari+'T00:00:00'), t1 = new Date(sampai+'T00:00:00');
+    const now = new Date(); now.setHours(0,0,0,0);
+    const totalHari = Math.round((t1 - t0) / 86400000) + 1;
+    const jalan = Math.min(Math.max(Math.floor((now - t0) / 86400000) + 1, 0), totalHari);
+    const pct = Math.round(jalan / totalHari * 100);
+    fill.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    document.getElementById('tl-step-sampai').classList.toggle('done', now > t1);
+    document.getElementById('tl-step-gajian').classList.toggle('done', now >= new Date(document.getElementById('p-gajian').value+'T00:00:00'));
+    if(now < t0){ badge.textContent = 'Periode belum dimulai'; label.textContent = 'Mulai ' + fmtTgl(dari) + ' — ' + totalHari + ' hari dalam periode ini'; }
+    else if(now <= t1){ badge.textContent = 'Periode aktif'; label.textContent = 'Hari ke-' + jalan + ' dari ' + totalHari + ' hari — sisa ' + (totalHari - jalan) + ' hari ke cutoff'; }
+    else { badge.textContent = 'Menunggu gajian'; label.textContent = 'Cutoff selesai — gajian ' + fmtTgl(document.getElementById('p-gajian').value); }
+  })();
+  document.getElementById('st-jam').textContent = (T.a+T.b+T.c+T.d) + ' jam';
+  document.getElementById('st-konv').textContent = T.konv;
+  document.getElementById('st-hari').textContent = T.hari + ' hari';
+  document.getElementById('st-rp').textContent = rp(T.rp);
+  document.getElementById('lap-j15').textContent = T.a;
+  document.getElementById('lap-j20').textContent = T.b;
+  document.getElementById('lap-j30').textContent = T.c;
+  document.getElementById('lap-j40').textContent = T.d;
+  document.getElementById('lap-konv').textContent = T.konv;
+  document.getElementById('lap-rp').textContent = rp(T.rp);
+}
+
+document.getElementById('f-tanggal').value = isoLocal(new Date());
+renderInput(); renderMode(); bangunDropdown(); renderTunjangan(); renderPotongan(); hitungLaporan();
+</script>
+</body>
+</html>
