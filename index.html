@@ -45,6 +45,14 @@ input,select{max-width:100%}
 /* ===== Kartu ===== */
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
 .box-h{padding:15px 16px 0;font-family:var(--f-head);font-weight:700;font-size:17px;letter-spacing:-.005em;color:var(--ink)}
+/* Header kotak yang bisa dilipat (dropdown) — total tampil di samping judul */
+.box-h.collapsible{display:flex;align-items:center;gap:10px;cursor:pointer;padding:15px 16px 13px;user-select:none}
+.box-h .head-total{margin-left:auto;font-family:var(--f-body);font-size:14.5px;font-weight:700;color:var(--pine-d);white-space:nowrap}
+.box-h .head-total.minus{color:var(--red)}
+.box-h .chev{color:var(--pine);font-size:13px;transition:transform .25s;flex:none}
+.box.closed .box-h.collapsible{padding-bottom:15px}
+.box.closed .chev{transform:rotate(-90deg)}
+.box.closed .collapse-body{display:none}
 .box-b{padding:12px 16px 16px}
 .sub{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5}
 label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
@@ -264,9 +272,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
         <div class="toolbar">
           <button class="btn" onclick="tambahBarisKosong()">+ Baris kosong</button>
           <button class="btn" onclick="exportCSV()">Ekspor CSV</button>
+          <button class="btn" onclick="exportJSON()">Backup JSON</button>
+          <button class="btn" onclick="document.getElementById('import-file').click()">Pulihkan JSON</button>
+          <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
           <button class="btn" onclick="resetData()">Reset (kosongkan)</button>
         </div>
-        <p class="note" style="margin-top:9px">Perubahan tersimpan otomatis di browser perangkat ini. Baris kuning muda = Sabtu / Minggu.</p>
+        <p class="note" style="margin-top:9px">Perubahan tersimpan otomatis di browser perangkat ini. Baris kuning muda = Sabtu / Minggu. Pakai <b>Backup JSON</b> buat pindahin semua data + setting ke perangkat atau browser lain, lalu <b>Pulihkan JSON</b> di sana.</p>
       </div>
     </div>
 
@@ -308,7 +319,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
       <div class="box-h">Periode cutoff</div>
       <div class="box-b">
         <div class="grid grid3">
-          <div><label>Tanggal gajian</label><input type="date" id="p-gajian" value="2026-12-25" onchange="hitungLaporan()"></div>
+          <div><label>Tanggal gajian</label><input type="date" id="p-gajian" value="2026-12-25" onchange="gajianBerubah()"></div>
           <div><label>Cutoff dari</label><input type="date" id="p-dari" value="2026-11-16" onchange="hitungLaporan()"></div>
           <div><label>Cutoff sampai</label><input type="date" id="p-sampai" value="2026-12-15" onchange="hitungLaporan()"></div>
         </div>
@@ -318,7 +329,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
           <button class="btn" onclick="presetCutoff('2020')">20 ke 20 — gajian tgl 25</button>
           <button class="btn" onclick="presetCutoff('kalender')">Sebulan penuh — gajian akhir bulan</button>
         </div>
-        <p class="note" style="margin-top:8px">Setiap PT beda sistem cutoff — pakai preset atau atur tanggalnya manual.</p>
+        <p class="note" style="margin-top:8px">Setiap PT beda sistem cutoff — pakai preset atau atur tanggalnya manual. <b>Ubah bulan di tanggal gajian, cutoff di bawahnya otomatis ikut geser</b> mengikuti pola yang sama.</p>
       </div>
     </div>
 
@@ -351,9 +362,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
       </div>
     </div>
 
-    <div class="box">
-      <div class="box-h">Tunjangan</div>
-      <div class="box-b">
+    <div class="box closed">
+      <div class="box-h collapsible" onclick="toggleBox(this)">Tunjangan<span class="head-total" id="head-tunj-total">Rp 0</span><span class="chev">▾</span></div>
+      <div class="box-b collapse-body">
         <div class="row-scroll">
           <div class="tunj-head"><span>Nama tunjangan</span><span>Jenis</span><span>Nominal (Rp)</span><span></span></div>
           <div id="tunj-list"></div>
@@ -368,8 +379,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
     </div>
 
     <div class="box">
-      <div class="box-h">Ringkasan gaji</div>
-      <div class="box-b">
+      <div class="box-h collapsible" onclick="toggleBox(this)">Ringkasan gaji<span class="head-total" id="head-ringkasan-total">Rp 0</span><span class="chev">▾</span></div>
+      <div class="box-b collapse-body">
         <div class="kv"><span>Gaji pokok</span><b id="r-gp">Rp 0</b></div>
         <div class="kv"><span>Tunjangan tetap</span><b id="r-tt">Rp 0</b></div>
         <div class="kv"><span>Tunjangan tidak tetap</span><b id="r-ttt">Rp 0</b></div>
@@ -380,9 +391,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
       </div>
     </div>
 
-    <div class="box">
-      <div class="box-h">Potongan</div>
-      <div class="box-b">
+    <div class="box closed">
+      <div class="box-h collapsible" onclick="toggleBox(this)">Potongan<span class="head-total minus" id="head-pot-total">Rp 0</span><span class="chev">▾</span></div>
+      <div class="box-b collapse-body">
         <div class="row-scroll">
           <div class="pot-head"><span>Nama potongan</span><span>Jenis</span><span>Nilai</span><span style="text-align:right">Jumlah</span><span></span></div>
           <div id="pot-list"></div>
@@ -576,6 +587,37 @@ const isoLocal = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
 const fmtTgl = s => { if(!s) return '—'; return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}); };
 function simpan(){ localStorage.setItem(KEY, JSON.stringify(data)); }
 function simpanSettings(){ localStorage.setItem(SKEY, JSON.stringify(settings)); }
+/* Backup & pulihkan: pindahin semua data + setting antar perangkat/browser */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({app:'kalkulator-gaji-lembur', data, settings}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'backup-gaji-lembur.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('Backup JSON diunduh.');
+}
+function importJSON(input){
+  const f = input.files && input.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const obj = JSON.parse(rd.result);
+      const rows = Array.isArray(obj) ? obj : obj.data;
+      if(!Array.isArray(rows)) throw new Error('format');
+      const clean = rows.filter(r=>r && typeof r==='object').map(r=>({t:r.t||'',a:r.a??'',b:r.b??'',c:r.c??'',d:r.d??'',ket:r.ket||''}));
+      data = clean;
+      if(obj && obj.settings && typeof obj.settings==='object'){
+        settings = Object.assign(settings, obj.settings);
+        if(!settings.potongan) settings.potongan = structuredClone(POTONGAN_DEFAULT);
+        simpanSettings();
+      }
+      simpan();
+      location.reload();
+    }catch(e){ toast('File tidak valid — pakai file backup JSON dari web ini.'); }
+    input.value = '';
+  };
+  rd.readAsText(f);
+}
 
 function showTab(n){
   document.getElementById('tab1').classList.toggle('active', n===1);
@@ -745,6 +787,36 @@ function hapusTunj(i){ settings.tunjangan.splice(i,1); simpanSettings(); renderT
 function tambahTunjangan(){ settings.tunjangan.push({nama:'',jenis:'tidak',nominal:0}); simpanSettings(); renderTunjangan(); hitungLaporan(); toast('Baris tunjangan baru ditambahkan — isi nama & nominalnya.'); }
 
 /* ---------- TAB 2: CUTOFF & POTONGAN ---------- */
+/* Lipat/buka kotak (Tunjangan, Ringkasan, Potongan) */
+function toggleBox(h){ h.parentElement.classList.toggle('closed'); }
+/* Ubah bulan tanggal gajian -> cutoff ikut geser dengan pola yang sama */
+let gajianLama = null;
+function geserBulan(isoStr, delta){
+  const d = new Date(isoStr+'T00:00:00');
+  const hari = d.getDate();
+  const target = new Date(d.getFullYear(), d.getMonth()+delta, 1);
+  const akhirBulan = new Date(target.getFullYear(), target.getMonth()+1, 0).getDate();
+  target.setDate(Math.min(hari, akhirBulan));
+  return isoLocal(target);
+}
+function gajianBerubah(){
+  const el = document.getElementById('p-gajian');
+  const baru = el.value;
+  if(gajianLama && baru){
+    const a = new Date(gajianLama+'T00:00:00'), b = new Date(baru+'T00:00:00');
+    const delta = (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth());
+    if(delta !== 0){
+      const dariEl = document.getElementById('p-dari'), sampaiEl = document.getElementById('p-sampai');
+      if(dariEl.value && sampaiEl.value){
+        dariEl.value = geserBulan(dariEl.value, delta);
+        sampaiEl.value = geserBulan(sampaiEl.value, delta);
+        toast('Cutoff ikut digeser ke ' + fmtTgl(dariEl.value) + ' s/d ' + fmtTgl(sampaiEl.value) + '.');
+      }
+    }
+  }
+  if(baru) gajianLama = baru;
+  hitungLaporan();
+}
 function presetCutoff(jenis){
   const g = document.getElementById('p-gajian').value;
   if(!g){ alert('Isi tanggal gajiannya dulu.'); return; }
@@ -765,6 +837,7 @@ function presetCutoff(jenis){
   document.getElementById('p-dari').value = iso(dari);
   document.getElementById('p-sampai').value = iso(sampai);
   if(gajianBaru) document.getElementById('p-gajian').value = iso(gajianBaru);
+  gajianLama = document.getElementById('p-gajian').value;
   hitungLaporan();
   toast('Preset cutoff diterapkan: ' + fmtTgl(iso(dari)) + ' s/d ' + fmtTgl(iso(sampai)) + '.');
 }
@@ -839,6 +912,9 @@ function hitungLaporan(){
   document.getElementById('total-lembur-rp').textContent = rp(T.rp);
   document.getElementById('gaji-kotor').textContent = rp(kotor);
   document.getElementById('pot-total').textContent = rp(pot);
+  document.getElementById('head-tunj-total').textContent = rp(tt + ttt);
+  document.getElementById('head-ringkasan-total').textContent = rp(kotor);
+  document.getElementById('head-pot-total').textContent = rp(pot);
   document.getElementById('gaji-bersih').textContent = rp(kotor - pot);
   document.getElementById('bar-bersih').textContent = rp(kotor - pot);
   document.getElementById('periode-label').textContent = 'Periode ' + fmtTgl(dari) + ' s/d ' + fmtTgl(sampai) + ', gajian ' + fmtTgl(document.getElementById('p-gajian').value);
@@ -878,6 +954,7 @@ function hitungLaporan(){
 }
 
 document.getElementById('f-tanggal').value = isoLocal(new Date());
+gajianLama = document.getElementById('p-gajian').value;
 renderInput(); renderMode(); bangunDropdown(); renderTunjangan(); renderPotongan(); hitungLaporan();
 </script>
 </body>
