@@ -247,7 +247,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
           <span>Isi cepat:</span>
           <button class="btn" onclick="preset(1,1,0,0,'Lembur 2 jam')">Lembur 2 jam (1 + 1)</button>
           <button class="btn" onclick="preset(1,2,0,0,'Lembur 3 jam')">Lembur 3 jam (1 + 2)</button>
-          <button class="btn" onclick="preset(0,8,0,0,'Lembur 8 jam Weekend')">Weekend 8 jam (2.0x)</button>
+          <button class="btn" onclick="preset(1,1,0,0,'Weekend ganti hari 2 jam')">Weekend ganti hari 2 jam (1 + 1)</button>
+          <button class="btn" onclick="preset(1,2,0,0,'Weekend ganti hari 3 jam')">Weekend ganti hari 3 jam (1 + 2)</button>
         </div>
         <button class="btn btn-main" onclick="tambahBaris()">Tambah ke tabel</button>
         <button class="btn" style="width:100%;margin-top:8px" onclick="showTab(2)">Lihat laporan gaji</button>
@@ -285,7 +286,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
       <button type="button" class="acc-h" onclick="toggleAcc(this)">Cara kerja input lembur <span class="acc-arrow">▾</span></button>
       <div class="acc-b"><div class="box-b">
         <ol class="howto">
-          <li>Satu baris = satu hari lembur, dipecah per kali pengali: jam pertama umumnya 1.5x, jam berikutnya 2.0x, hari libur bisa 3.0x / 4.0x.</li>
+          <li>Satu baris = satu hari lembur, dipecah per kali pengali: jam pertama umumnya 1.5x, jam berikutnya 2.0x. Lembur weekend dengan sistem ganti hari dihitung seperti hari biasa (2 jam = 1 + 1, 3 jam = 1 + 2), bukan 8 jam 2.0x. Kolom 3.0x / 4.0x tetap bisa diisi manual bila memang berlaku.</li>
           <li>Semua sel bisa diketik ulang seperti Excel; total kolom dihitung ulang otomatis.</li>
           <li>Data di tab ini menjadi sumber Laporan gaji — laporan hanya mengambil tanggal yang masuk rentang cutoff periode.</li>
         </ol>
@@ -890,7 +891,7 @@ function hitungLaporan(){
       const tr = document.createElement('tr');
       const isWE = d.getDay()===0 || d.getDay()===6;
       if(isWE) tr.className='weekend';
-      tr.innerHTML = '<td>'+fmtTgl(key)+'</td><td>'+HARI[d.getDay()]+(isWE?'<span class="badge-libur">Libur</span>':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+dd+'</td><td><b>'+konv+'</b></td><td style="text-align:right;padding:0 12px">'+rp(uang)+'</td>';
+      tr.innerHTML = '<td>'+fmtTgl(key)+'</td><td>'+HARI[d.getDay()]+(isWE?'<span class="badge-libur">Ganti hari</span>':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+dd+'</td><td><b>'+konv+'</b></td><td style="text-align:right;padding:0 12px">'+rp(uang)+'</td>';
       tb.appendChild(tr);
     }
   }
