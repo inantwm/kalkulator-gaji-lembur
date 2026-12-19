@@ -80,10 +80,29 @@ input::placeholder{color:#93a09a}
 .btn:hover{background:var(--soft);border-color:#bcc6bf}
 .btn-main{background:var(--pine);border-color:var(--pine);color:#fff;width:100%;margin-top:14px;font-size:15.5px;font-weight:700}
 .btn-main:hover{background:var(--pine-d);border-color:var(--pine-d)}
-.preset{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.preset span{font-size:13px;color:var(--muted);font-weight:600;width:100%}
-.preset .btn{min-height:40px;padding:7px 14px;border-radius:999px;background:var(--mint);border-color:transparent;color:var(--pine-d);font-size:13.5px}
-.preset .btn:hover{background:var(--mint2)}
+/* ===== Dropdown Atur cepat / Isi cepat ===== */
+.box:has(.dd.open){overflow:visible;position:relative;z-index:25}
+.dd{position:relative;margin-top:12px}
+.dd-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:var(--mint);
+  border-radius:999px;padding:9px 16px;min-height:42px;font-size:14px;font-weight:700;color:var(--pine-d);cursor:pointer;
+  transition:background .15s,color .15s}
+.dd-btn:hover,.dd.open .dd-btn{background:var(--mint2);color:var(--pine-d)}
+.dd-btn svg{width:16px;height:16px;color:var(--pine);transition:transform .2s;flex:none}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-panel{position:absolute;left:0;top:calc(100% + 8px);z-index:45;width:min(100%,540px);
+  background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(10,68,55,.22);border:1px solid var(--line2);padding:8px;visibility:hidden;opacity:0;transform:translateY(8px);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s}
+.dd.open .dd-panel{visibility:visible;opacity:1;transform:translateY(0)}
+.dd-grid{display:grid;grid-template-columns:1fr;gap:2px}
+@media(min-width:640px){.dd-grid{grid-template-columns:1fr 1fr}}
+.dd-item{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;background:transparent;border:none;
+  border-radius:11px;padding:10px;cursor:pointer;transition:background .15s}
+.dd-item:hover,.dd-item:active{background:#eef5f1}
+.dd-ic{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border-radius:10px;
+  background:var(--mint);color:var(--pine)}
+.dd-ic svg{width:21px;height:21px}
+.dd-item .dd-t{display:block;font-size:14px;font-weight:700;color:var(--ink);line-height:1.3}
+.dd-item .dd-d{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);line-height:1.4}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .toolbar .btn{flex:1;min-width:120px}
 .row-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -243,13 +262,15 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
           <div><label>Jam 4.0x</label><input type="number" id="f-j40" min="0" step="0.5" placeholder="0"></div>
           <div><label>Keterangan</label><input type="text" id="f-ket" placeholder="cth: Lembur 2 jam"></div>
         </div>
-        <div class="preset">
-          <span>Isi cepat:</span>
-          <button class="btn" onclick="preset(1,1,0,0,'Lembur 2 jam')">Lembur 2 jam (1 + 1)</button>
-          <button class="btn" onclick="preset(1,2,0,0,'Lembur 3 jam')">Lembur 3 jam (1 + 2)</button>
-          <button class="btn" onclick="preset(1,1,0,0,'Weekend ganti hari 2 jam')">Weekend ganti hari 2 jam (1 + 1)</button>
-          <button class="btn" onclick="preset(1,2,0,0,'Weekend ganti hari 3 jam')">Weekend ganti hari 3 jam (1 + 2)</button>
-          <button class="btn" onclick="preset(0,8,0,0,'Lembur 8 jam Weekend')">Weekend 8 jam (2.0x)</button>
+        <div class="dd">
+          <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleDropdown(this)">Isi cepat <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></button>
+          <div class="dd-panel"><div class="dd-grid">
+            <button type="button" class="dd-item" onclick="preset(1,1,0,0,'Lembur 2 jam');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span><span><span class="dd-t">Lembur 2 jam (1 + 1)</span><span class="dd-d">Jam pertama 1.5x + 1 jam 2.0x</span></span></button>
+            <button type="button" class="dd-item" onclick="preset(1,2,0,0,'Lembur 3 jam');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span><span><span class="dd-t">Lembur 3 jam (1 + 2)</span><span class="dd-d">Jam pertama 1.5x + 2 jam 2.0x</span></span></button>
+            <button type="button" class="dd-item" onclick="preset(1,1,0,0,'Weekend ganti hari 2 jam');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg></span><span><span class="dd-t">Weekend ganti hari 2 jam (1 + 1)</span><span class="dd-d">Weekend dihitung seperti hari biasa</span></span></button>
+            <button type="button" class="dd-item" onclick="preset(1,2,0,0,'Weekend ganti hari 3 jam');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg></span><span><span class="dd-t">Weekend ganti hari 3 jam (1 + 2)</span><span class="dd-d">Weekend dihitung seperti hari biasa</span></span></button>
+            <button type="button" class="dd-item" onclick="preset(0,8,0,0,'Lembur 8 jam Weekend');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg></span><span><span class="dd-t">Weekend 8 jam (2.0x)</span><span class="dd-d">8 jam penuh dengan pengali 2.0x</span></span></button>
+          </div></div>
         </div>
         <button class="btn btn-main" onclick="tambahBaris()">Tambah ke tabel</button>
         <button class="btn" style="width:100%;margin-top:8px" onclick="showTab(2)">Lihat laporan gaji</button>
@@ -325,11 +346,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:8px 4px 18p
           <div><label>Cutoff dari</label><input type="date" id="p-dari" value="2026-11-16" onchange="hitungLaporan()"></div>
           <div><label>Cutoff sampai</label><input type="date" id="p-sampai" value="2026-12-15" onchange="hitungLaporan()"></div>
         </div>
-        <div class="preset">
-          <span>Atur cepat:</span>
-          <button class="btn" onclick="presetCutoff('1515')">15 ke 15 — gajian tgl 25</button>
-          <button class="btn" onclick="presetCutoff('2020')">20 ke 20 — gajian tgl 25</button>
-          <button class="btn" onclick="presetCutoff('kalender')">Sebulan penuh — gajian akhir bulan</button>
+        <div class="dd">
+          <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleDropdown(this)">Atur cepat <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></button>
+          <div class="dd-panel"><div class="dd-grid">
+            <button type="button" class="dd-item" onclick="presetCutoff('1515');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg></span><span><span class="dd-t">15 ke 15 — gajian tgl 25</span><span class="dd-d">Cutoff tgl 16 bulan lalu s/d tgl 15</span></span></button>
+            <button type="button" class="dd-item" onclick="presetCutoff('2020');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg></span><span><span class="dd-t">20 ke 20 — gajian tgl 25</span><span class="dd-d">Cutoff tgl 21 bulan lalu s/d tgl 20</span></span></button>
+            <button type="button" class="dd-item" onclick="presetCutoff('kalender');tutupDropdown(this)"><span class="dd-ic"><svg fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg></span><span><span class="dd-t">Sebulan penuh — gajian akhir bulan</span><span class="dd-d">Cutoff tgl 1 s/d akhir bulan yang sama</span></span></button>
+          </div></div>
         </div>
         <p class="note" style="margin-top:8px">Setiap PT beda sistem cutoff — pakai preset atau atur tanggalnya manual. <b>Ubah bulan di tanggal gajian, cutoff di bawahnya otomatis ikut geser</b> mengikuti pola yang sama.</p>
       </div>
@@ -666,6 +689,36 @@ function hapus(i){
     data.splice(i,1); simpan(); renderInput(); toast('Baris dihapus.');
   });
 }
+/* ---------- Dropdown Atur cepat / Isi cepat (klik/tap, bukan hover) ---------- */
+function toggleDropdown(btn){
+  const dd = btn.closest('.dd');
+  const buka = !dd.classList.contains('open');
+  document.querySelectorAll('.dd.open').forEach(d=>{
+    d.classList.remove('open');
+    d.querySelector('.dd-btn').setAttribute('aria-expanded','false');
+  });
+  if(buka){ dd.classList.add('open'); btn.setAttribute('aria-expanded','true'); }
+}
+function tutupDropdown(el){
+  const dd = el.closest('.dd');
+  if(dd){ dd.classList.remove('open'); dd.querySelector('.dd-btn').setAttribute('aria-expanded','false'); }
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.dd')){
+    document.querySelectorAll('.dd.open').forEach(d=>{
+      d.classList.remove('open');
+      d.querySelector('.dd-btn').setAttribute('aria-expanded','false');
+    });
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    document.querySelectorAll('.dd.open').forEach(d=>{
+      d.classList.remove('open');
+      d.querySelector('.dd-btn').setAttribute('aria-expanded','false');
+    });
+  }
+});
 function preset(a,b,c,d,ket){
   document.getElementById('f-j15').value = a||''; document.getElementById('f-j20').value = b||'';
   document.getElementById('f-j30').value = c||''; document.getElementById('f-j40').value = d||'';
