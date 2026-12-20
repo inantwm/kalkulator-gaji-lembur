@@ -945,7 +945,8 @@ function hitungLaporan(){
       const tr = document.createElement('tr');
       const isWE = d.getDay()===0 || d.getDay()===6;
       if(isWE) tr.className='weekend';
-      tr.innerHTML = '<td>'+fmtTgl(key)+'</td><td>'+HARI[d.getDay()]+(isWE?'<span class="badge-libur">Ganti hari</span>':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+dd+'</td><td><b>'+konv+'</b></td><td style="text-align:right;padding:0 12px">'+rp(uang)+'</td>';
+      const isGantiHari = isWE && (((r.ket||'').toLowerCase().includes('ganti hari')) || (a===1 && (b===1 || b===2) && c===0 && dd===0));
+      tr.innerHTML = '<td>'+fmtTgl(key)+'</td><td>'+HARI[d.getDay()]+(isGantiHari?'<span class="badge-libur">Ganti hari</span>':'')+'</td><td>'+a+'</td><td>'+b+'</td><td>'+c+'</td><td>'+dd+'</td><td><b>'+konv+'</b></td><td style="text-align:right;padding:0 12px">'+rp(uang)+'</td>';
       tb.appendChild(tr);
     }
   }
